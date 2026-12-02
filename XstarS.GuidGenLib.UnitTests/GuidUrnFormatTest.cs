@@ -53,7 +53,7 @@ public class GuidUrnFormatTest
     [TestMethod]
     public void TryParseUrn_NullInput_GetFalseResult()
     {
-        var result = Uuid.TryParseUrn(null!, out _);
+        var result = Uuid.TryParseUrn(null, out _);
         Assert.IsFalse(result);
     }
 

@@ -182,8 +182,8 @@ public static partial class Uuid
     /// contains the parsed <see cref="Guid"/> value.</param>
     /// <returns><see langword="true"/> if the parse operation was successful;
     /// otherwise, <see langword="false"/>.</returns>
-    public static bool TryParseUrn(
-        [StringSyntax(StringSyntaxAttribute.Uri)] string input, out Guid result)
+    public static bool TryParseUrn([NotNullWhen(true)]
+        [StringSyntax(StringSyntaxAttribute.Uri)] string? input, out Guid result)
     {
         return GuidExtensions.TryParseUrn(input, out result);
     }
