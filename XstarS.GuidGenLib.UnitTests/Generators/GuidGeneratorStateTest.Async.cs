@@ -118,6 +118,16 @@ partial class GuidGeneratorStateTest
     }
 
     [TestMethod]
+    public async Task SetStateStorageFileAsync_EmptyFileThenNull_GetNullStorageFile()
+    {
+        using var tempFile = this.CreateTempFile(out var fileName);
+        _ = await GuidGenerator.SetStateStorageFileAsync(fileName);
+        Assert.AreEqual(fileName, GuidGenerator.StateStorageFile);
+        _ = await GuidGenerator.SetStateStorageFileAsync(null);
+        Assert.IsNull(GuidGenerator.StateStorageFile);
+    }
+
+    [TestMethod]
     public async Task StateStorageException_SetStorageFileInHandler_NoDeadLock()
     {
         var index = 0;
