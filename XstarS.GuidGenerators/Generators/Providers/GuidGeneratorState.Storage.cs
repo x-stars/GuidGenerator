@@ -32,8 +32,6 @@ partial class GuidGeneratorState
     public static bool SetStorageFile(
         string? fileName, StreamProvider? streamProvider = null)
     {
-        if (fileName is null) { return false; }
-
         try
         {
             using (GuidGeneratorState.StorageLock.EnterScope())
@@ -41,6 +39,7 @@ partial class GuidGeneratorState
                 GuidGeneratorState.StorageFileName = fileName;
                 GuidGeneratorState.StreamProvider = streamProvider ??
                     GuidGeneratorState.OpenLocalFile;
+                if (fileName is null) { return false; }
                 GuidGeneratorState.LoadFromStorage(fileName);
                 return true;
             }
@@ -48,7 +47,7 @@ partial class GuidGeneratorState
         catch (Exception ex)
         {
             GuidGeneratorState.OnStorageException(
-                new StateStorageExceptionEventArgs(ex, fileName, FileAccess.Read));
+                new StateStorageExceptionEventArgs(ex, fileName!, FileAccess.Read));
             return false;
         }
     }
@@ -58,8 +57,6 @@ partial class GuidGeneratorState
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (fileName is null) { return false; }
-
         try
         {
             using (await GuidGeneratorState.StorageLock.EnterScopeAsync(cancellationToken)
@@ -68,15 +65,16 @@ partial class GuidGeneratorState
                 GuidGeneratorState.StorageFileName = fileName;
                 GuidGeneratorState.StreamProvider = streamProvider ??
                     GuidGeneratorState.OpenLocalFile;
+                if (fileName is null) { return false; }
                 await GuidGeneratorState.LoadFromStorageAsync(fileName, cancellationToken)
                     .ConfigureAwait(continueOnCapturedContext: false);
                 return true;
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             GuidGeneratorState.OnStorageException(
-                new StateStorageExceptionEventArgs(ex, fileName, FileAccess.Read));
+                new StateStorageExceptionEventArgs(ex, fileName!, FileAccess.Read));
             return false;
         }
     }
@@ -121,7 +119,6 @@ partial class GuidGeneratorState
     {
         var fileName = GuidGeneratorState.StorageFile;
         if (fileName is null) { return false; }
-
         try
         {
             using (GuidGeneratorState.StorageLock.EnterScope())
@@ -144,7 +141,6 @@ partial class GuidGeneratorState
     {
         var fileName = GuidGeneratorState.StorageFile;
         if (fileName is null) { return false; }
-
         try
         {
             using (await GuidGeneratorState.StorageLock.EnterScopeAsync()

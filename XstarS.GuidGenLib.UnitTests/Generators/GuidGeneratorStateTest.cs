@@ -217,6 +217,16 @@ public partial class GuidGeneratorStateTest
     }
 
     [TestMethod]
+    public void SetStateStorageFile_EmptyFileThenNull_GetNullStorageFile()
+    {
+        using var tempFile = this.CreateTempFile(out var fileName);
+        _ = GuidGenerator.SetStateStorageFile(fileName);
+        Assert.AreEqual(fileName, GuidGenerator.StateStorageFile);
+        _ = GuidGenerator.SetStateStorageFile(null);
+        Assert.IsNull(GuidGenerator.StateStorageFile);
+    }
+
+    [TestMethod]
     public void ResetState_GuidVersion1R_GetDifferentClockSequencesAndNodeIds()
     {
         var guidGen = GuidGenerator.Version1R;
