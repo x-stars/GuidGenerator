@@ -59,6 +59,8 @@ public class GuidUrnFormatTest
         Assert.ThrowsException<FormatException>(
             () => Uuid.ParseUrn(ReadOnlySpan<byte>.Empty));
         Assert.ThrowsException<FormatException>(
+            () => Uuid.ParseUrn("urn:uuid:    00000000000000000000000000000000"u8));
+        Assert.ThrowsException<FormatException>(
             () => Uuid.ParseUrn("urn:uuid:{00000000-0000-0000-0000-000000000000}"u8));
     }
 #endif

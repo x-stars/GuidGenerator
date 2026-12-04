@@ -83,7 +83,7 @@ static partial class GuidExtensions
             {
                 throw new FormatException("Guid URN should start with \"urn:uuid:\".");
             }
-            if (guidUrnString.Length != urnFormatLength)
+            if ((guidUrnString.Length != urnFormatLength) || (guidUrnString[9 + 8] != (byte)'-'))
             {
                 throw new FormatException(
                     "Guid should contain 32 digits with 4 dashes " +
@@ -175,7 +175,7 @@ static partial class GuidExtensions
                 result = default(Guid);
                 return false;
             }
-            if (guidUrnString.Length != urnFormatLength)
+            if ((guidUrnString.Length != urnFormatLength) || (guidUrnString[9 + 8] != (byte)'-'))
             {
                 result = default(Guid);
                 return false;
