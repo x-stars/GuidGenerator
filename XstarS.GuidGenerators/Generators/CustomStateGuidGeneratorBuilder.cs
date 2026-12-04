@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Security.Cryptography;
 using XNetEx.Runtime.CompilerServices;
 
 namespace XNetEx.Guids.Generators;
@@ -14,6 +15,13 @@ public readonly struct CustomStateGuidGeneratorBuilder
     /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 4122 UUID version 1.</returns>
     public static CustomStateGuidGeneratorBuilder Version1 =>
         new(GuidVersion.Version1) { NodeIdSourceType = NodeIdSource.PhysicalAddress };
+
+    /// <summary>
+    /// Gets the <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 4122 UUID version 4.
+    /// </summary>
+    /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 4122 UUID version 4.</returns>
+    public static CustomStateGuidGeneratorBuilder Version4 =>
+        new(GuidVersion.Version4) { NodeIdSourceType = NodeIdSource.None };
 
 #if !UUIDREV_DISABLE
     /// <summary>
@@ -73,6 +81,15 @@ public readonly struct CustomStateGuidGeneratorBuilder
     private Func<byte[]>? NodeIdProvider { get; init; }
 
     /// <summary>
+    /// Gets or initializes the custom <see cref="RandomNumberGenerator"/> to use
+    /// of the <see cref="IGuidGenerator"/> building by this instance.
+    /// </summary>
+    /// <returns>The custom <see cref="RandomNumberGenerator"/> to use
+    /// of the <see cref="IGuidGenerator"/> building by this instance;
+    /// or <see langword="null"/> to use the default random source.</returns>
+    private RandomNumberGenerator? RandomSource { get; init; }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="CustomStateGuidGeneratorBuilder"/> structure
     /// of the specified <see cref="GuidVersion"/>.
     /// </summary>
@@ -94,6 +111,7 @@ public readonly struct CustomStateGuidGeneratorBuilder
     public static CustomStateGuidGeneratorBuilder Create(GuidVersion version) => version switch
     {
         GuidVersion.Version1 => CustomStateGuidGeneratorBuilder.Version1,
+        GuidVersion.Version4 => CustomStateGuidGeneratorBuilder.Version4,
 #if !UUIDREV_DISABLE
         GuidVersion.Version6 => CustomStateGuidGeneratorBuilder.Version6,
         GuidVersion.Version7 => CustomStateGuidGeneratorBuilder.Version7,
@@ -234,6 +252,24 @@ public readonly struct CustomStateGuidGeneratorBuilder
     }
 
     /// <summary>
+    /// Returns a new <see cref="CustomStateGuidGeneratorBuilder"/> instance
+    /// of the current state and using the specified custom <see cref="RandomNumberGenerator"/>.
+    /// </summary>
+    /// <param name="random">The custom <see cref="RandomNumberGenerator"/> to use.</param>
+    /// <returns>A new <see cref="CustomStateGuidGeneratorBuilder"/> instance
+    /// of the current state and using <paramref name="random"/>.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="random"/> is <see langword="null"/>.</exception>
+    public CustomStateGuidGeneratorBuilder UseRandom(RandomNumberGenerator random)
+    {
+        return this with
+        {
+            RandomSource = random ??
+                throw new ArgumentNullException(nameof(random)),
+        };
+    }
+
+    /// <summary>
     /// Creates a new <see cref="IGuidGenerator"/> instance
     /// based on custom state providers used in this instance.
     /// </summary>
@@ -256,10 +292,12 @@ public readonly struct CustomStateGuidGeneratorBuilder
         {
             GuidVersion.Version1 => TimeBasedGuidGenerator.CreateCustomState(
                 this.NodeIdSourceType, this.ClockSequence, this.TimestampProvider, this.NodeIdProvider),
+            GuidVersion.Version4 => RandomGuidGenerator.CreateCustomState(this.RandomSource),
 #if !UUIDREV_DISABLE
             GuidVersion.Version6 => TimeBasedGuidGenerator.Sequential.CreateCustomState(
                 this.NodeIdSourceType, this.ClockSequence, this.TimestampProvider, this.NodeIdProvider),
-            GuidVersion.Version7 => UnixTimeBasedGuidGenerator.CreateCustomState(this.TimestampProvider),
+            GuidVersion.Version7 => UnixTimeBasedGuidGenerator.CreateCustomState(
+                this.TimestampProvider, this.RandomSource),
 #endif
             _ => throw new InvalidOperationException("This instance is not initialized correctly."),
         };
