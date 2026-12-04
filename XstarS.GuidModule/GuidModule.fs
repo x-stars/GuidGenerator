@@ -3,12 +3,10 @@
 open System
 open System.IO
 open System.Threading.Tasks
+open System.Security.Cryptography
 open FSharp.Core.CompilerServices
 open XNetEx.Guids
 open XNetEx.Guids.Generators
-#if !UUIDREV_DISABLE
-open System.Security.Cryptography
-#endif
 
 /// <summary>
 /// An abbreviation for the CLI type <see cref="T:System.Guid"/>.
@@ -1650,6 +1648,25 @@ module Guid =
         member _.UseNodeId(builder: Generator.CustomStateBuilder, nodeId: byte[])
             : Generator.CustomStateBuilder =
             builder.UseNodeId(nodeId)
+
+        /// <summary>
+        /// A method used to support the F# computation expression syntax.
+        /// Returns a new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using the specified
+        /// <see cref="T:System.Security.Cryptography.RandomNumberGenerator"/>.
+        /// </summary>
+        /// <param name="builder">
+        /// The current <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/>.</param>
+        /// <param name="random">
+        /// The custom <see cref="T:System.Security.Cryptography.RandomNumberGenerator"/> to use.</param>
+        /// <returns>A new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using <paramref name="random"/>.</returns>
+        /// <exception cref="T:System.ArgumentNullException">
+        /// <paramref name="random"/> is <see langword="null"/>.</exception>
+        [<CustomOperation("random")>]
+        member _.UseRandom(builder: Generator.CustomStateBuilder, random: RandomNumberGenerator)
+            : Generator.CustomStateBuilder =
+            builder.UseRandom(random)
 
     /// <summary>
     /// Builds an unlimited custom state <see cref="T:System.Guid"/> sequence of the specified
