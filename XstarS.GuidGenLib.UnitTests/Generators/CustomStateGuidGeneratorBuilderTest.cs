@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using XNetEx.Security.Cryptography;
 
 namespace XNetEx.Guids.Generators;
 
@@ -143,6 +144,23 @@ public class CustomStateGuidGeneratorBuilderTest
             () => builder.UseNodeId(null!));
     }
 
+    [TestMethod]
+    public void Version4_UseCustomRandomSource_GetLastRandomData()
+    {
+        using var randGen = new ObservableRandomNumberGenerator();
+        var guidGen = CustomStateGuidGeneratorBuilder.Version4
+            .UseRandom(randGen)
+            .ToGuidGenerator();
+        var guid = guidGen.NewGuid();
+        Assert.AreEqual(GuidVersion.Version4, guid.GetVersion());
+        var lastData = randGen.LastRandomData;
+        Assert.AreEqual(16, lastData.Length);
+        var expected = Uuid.FromByteArray(lastData)
+            .ReplaceVariant(GuidVariant.Rfc4122)
+            .ReplaceVersion(GuidVersion.Version4);
+        Assert.AreEqual(expected, guid);
+    }
+
 #if !UUIDREV_DISABLE
     [TestMethod]
     public void Version6_UseDefaultProviders_GetDifferentNodeIds()
@@ -206,6 +224,24 @@ public class CustomStateGuidGeneratorBuilderTest
     }
 
     [TestMethod]
+    public void Version7_UseCustomRandomSource_GetLastRandomData()
+    {
+        using var randGen = new ObservableRandomNumberGenerator();
+        var guidGen = CustomStateGuidGeneratorBuilder.Version7
+            .UseRandom(randGen)
+            .ToGuidGenerator();
+        var guid = guidGen.NewGuid();
+        Assert.AreEqual(GuidVersion.Version7, guid.GetVersion());
+        var (_, _, _, guidLow) = guid;
+        guidLow[0] = guidLow[1] = 0;
+        var lastData = randGen.LastRandomData;
+        Assert.AreEqual(16, lastData.Length);
+        var expected = new byte[8];
+        Array.Copy(lastData, 10, expected, 2, 6);
+        CollectionAssert.AreEqual(expected, guidLow);
+    }
+
+    [TestMethod]
     public void Version7_UseOutOfRangeTimestampProvider_CatchInvalidOperationException()
     {
         var startTime = new DateTime(1000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -221,6 +257,8 @@ public class CustomStateGuidGeneratorBuilderTest
     {
         Assert.AreEqual(CustomStateGuidGeneratorBuilder.Version1,
                         CustomStateGuidGeneratorBuilder.Create(GuidVersion.Version1));
+        Assert.AreEqual(CustomStateGuidGeneratorBuilder.Version4,
+                        CustomStateGuidGeneratorBuilder.Create(GuidVersion.Version4));
 #if !UUIDREV_DISABLE
         Assert.AreEqual(CustomStateGuidGeneratorBuilder.Version6,
                         CustomStateGuidGeneratorBuilder.Create(GuidVersion.Version6));
@@ -229,6 +267,8 @@ public class CustomStateGuidGeneratorBuilderTest
 #endif
         Assert.AreEqual(CustomStateGuidGeneratorBuilder.Version1,
                         GuidGenerator.CreateCustomStateBuilder(GuidVersion.Version1));
+        Assert.AreEqual(CustomStateGuidGeneratorBuilder.Version4,
+                        GuidGenerator.CreateCustomStateBuilder(GuidVersion.Version4));
 #if !UUIDREV_DISABLE
         Assert.AreEqual(CustomStateGuidGeneratorBuilder.Version6,
                         GuidGenerator.CreateCustomStateBuilder(GuidVersion.Version6));
@@ -242,7 +282,7 @@ public class CustomStateGuidGeneratorBuilderTest
     {
         foreach (var version in new[]
         {
-            0, 2, 3, 4, 5,
+            0, 2, 3, 5,
 #if UUIDREV_DISABLE
             6, 7,
 #endif
