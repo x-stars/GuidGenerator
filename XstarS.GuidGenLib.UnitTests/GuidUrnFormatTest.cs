@@ -19,7 +19,7 @@ public class GuidUrnFormatTest
     public void ParseUrn_NullInput_CatchArgumentNullException()
     {
         Assert.ThrowsException<ArgumentNullException>(
-            () => Uuid.ParseUrn((string)null!));
+            () => Uuid.ParseUrn(null!));
     }
 
     [TestMethod]
@@ -78,7 +78,7 @@ public class GuidUrnFormatTest
     [TestMethod]
     public void TryParseUrn_NullInput_GetFalseResult()
     {
-        var result = Uuid.TryParseUrn((string?)null, out _);
+        var result = Uuid.TryParseUrn(null, out _);
         Assert.IsFalse(result);
     }
 

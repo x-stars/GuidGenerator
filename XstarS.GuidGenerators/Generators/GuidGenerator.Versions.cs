@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 
 namespace XNetEx.Guids.Generators;
 
@@ -130,6 +131,7 @@ partial class GuidGenerator
     /// <returns>The <see cref="GuidGenerator"/> instance of <paramref name="version"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="version"/> is not a valid GUID version number.</exception>
+    [OverloadResolutionPriority(1)]
     public static GuidGenerator OfVersion(byte version) => GuidGenerator.OfVersion((GuidVersion)version);
 
     /// <summary>

@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+#if NET10_0_OR_GREATER
+using System.Runtime.CompilerServices;
+#endif
 
 namespace XNetEx.Guids;
 
@@ -183,6 +186,7 @@ public static partial class Uuid
     /// <returns>A structure that contains the value that was parsed.</returns>
     /// <exception cref="FormatException">
     /// <paramref name="utf8Text"/> is not in the URN format.</exception>
+    [OverloadResolutionPriority(-1)]
     public static Guid ParseUrn(
         [StringSyntax(StringSyntaxAttribute.Uri)] ReadOnlySpan<byte> utf8Text)
     {
@@ -234,6 +238,7 @@ public static partial class Uuid
     /// contains the parsed <see cref="Guid"/> value.</param>
     /// <returns><see langword="true"/> if the parse operation was successful;
     /// otherwise, <see langword="false"/>.</returns>
+    [OverloadResolutionPriority(-1)]
     public static bool TryParseUrn(
         [StringSyntax(StringSyntaxAttribute.Uri)] ReadOnlySpan<byte> utf8Text, out Guid result)
     {
