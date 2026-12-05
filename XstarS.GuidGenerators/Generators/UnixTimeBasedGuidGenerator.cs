@@ -134,6 +134,39 @@ internal class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
             this.DisposeState = LatchStates.Initial;
         }
 
+#if UUIDREV_DISABLE
+        public void Dispose()
+#else
+        protected override void Dispose(bool disposing)
+#endif
+        {
+            if (Interlocked.CompareExchange(
+                ref this.DisposeState, LatchStates.Entered,
+                LatchStates.Initial) == LatchStates.Initial)
+            {
+                try
+                {
+#if UUIDREV_DISABLE
+                    this.RandomSource.Dispose();
+#else
+                    if (disposing)
+                    {
+                        this.RandomSource.Dispose();
+                    }
+#endif
+                    this.DisposeState = LatchStates.Exited;
+                }
+                catch (Exception)
+                {
+                    this.DisposeState = LatchStates.Failed;
+                    throw;
+                }
+            }
+#if !UUIDREV_DISABLE
+            base.Dispose(disposing);
+#endif
+        }
+
 #if !(NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER)
         private static class LocalBuffers
         {
@@ -163,29 +196,6 @@ internal class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
             this.FillVersionFieldUnchecked(ref guid);
             this.FillVariantFieldUnchecked(ref guid);
             return guid;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (Interlocked.CompareExchange(
-                ref this.DisposeState, LatchStates.Entered,
-                LatchStates.Initial) == LatchStates.Initial)
-            {
-                try
-                {
-                    if (disposing)
-                    {
-                        this.RandomSource.Dispose();
-                    }
-                    this.DisposeState = LatchStates.Exited;
-                }
-                catch (Exception)
-                {
-                    this.DisposeState = LatchStates.Failed;
-                    throw;
-                }
-            }
-            base.Dispose(disposing);
         }
     }
 }
