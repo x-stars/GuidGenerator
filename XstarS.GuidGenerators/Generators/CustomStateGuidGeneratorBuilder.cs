@@ -21,7 +21,7 @@ public readonly struct CustomStateGuidGeneratorBuilder
     /// </summary>
     /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 4122 UUID version 4.</returns>
     public static CustomStateGuidGeneratorBuilder Version4 =>
-        new(GuidVersion.Version4) { NodeIdSourceType = NodeIdSource.None };
+        new(GuidVersion.Version4) { RandomSource = null };
 
 #if !UUIDREV_DISABLE
     /// <summary>
@@ -36,7 +36,7 @@ public readonly struct CustomStateGuidGeneratorBuilder
     /// </summary>
     /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 9562 UUID version 7.</returns>
     public static CustomStateGuidGeneratorBuilder Version7 =>
-        new(GuidVersion.Version7) { NodeIdSourceType = NodeIdSource.None };
+        new(GuidVersion.Version7) { RandomSource = null };
 #endif
 
     /// <summary>

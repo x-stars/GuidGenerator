@@ -62,8 +62,9 @@ internal class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
         Func<DateTime>? timestampProvider = null,
         RandomNumberGenerator? randomSource = null)
     {
-        return new UnixTimeBasedGuidGenerator.CustomRandom(
-            timestampProvider, randomSource);
+        return (randomSource is null) ?
+            new UnixTimeBasedGuidGenerator(timestampProvider) :
+            new UnixTimeBasedGuidGenerator.CustomRandom(timestampProvider, randomSource);
     }
 
     public sealed override Guid NewGuid()

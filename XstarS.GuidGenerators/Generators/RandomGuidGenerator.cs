@@ -35,7 +35,9 @@ internal class RandomGuidGenerator : GuidGenerator, IGuidGenerator
     internal static RandomGuidGenerator CreateCustomState(
         RandomNumberGenerator? randomSource = null)
     {
-        return new RandomGuidGenerator.CustomSource(randomSource);
+        return (randomSource is null) ?
+            new RandomGuidGenerator() :
+            new RandomGuidGenerator.CustomSource(randomSource);
     }
 
     public override Guid NewGuid()
