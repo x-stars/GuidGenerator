@@ -1,5 +1,4 @@
-﻿#if !UUIDREV_DISABLE
-namespace XNetEx.Threading;
+﻿namespace XNetEx.Threading;
 
 internal static class LatchStates
 {
@@ -8,4 +7,3 @@ internal static class LatchStates
     public const int Exited = 2;
     public const int Failed = 3;
 }
-#endif

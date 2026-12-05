@@ -134,11 +134,7 @@ internal class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
             this.DisposeState = LatchStates.Initial;
         }
 
-#if UUIDREV_DISABLE
-        public void Dispose()
-#else
         protected override void Dispose(bool disposing)
-#endif
         {
             if (Interlocked.CompareExchange(
                 ref this.DisposeState, LatchStates.Entered,
@@ -146,14 +142,10 @@ internal class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
             {
                 try
                 {
-#if UUIDREV_DISABLE
-                    this.RandomSource.Dispose();
-#else
                     if (disposing)
                     {
                         this.RandomSource.Dispose();
                     }
-#endif
                     this.DisposeState = LatchStates.Exited;
                 }
                 catch (Exception)
@@ -162,9 +154,7 @@ internal class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
                     throw;
                 }
             }
-#if !UUIDREV_DISABLE
             base.Dispose(disposing);
-#endif
         }
 
 #if !(NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER)
