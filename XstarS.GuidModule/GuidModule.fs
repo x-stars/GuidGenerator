@@ -2,8 +2,8 @@
 
 open System
 open System.IO
-open System.Threading.Tasks
 open System.Security.Cryptography
+open System.Threading.Tasks
 open FSharp.Core.CompilerServices
 open XNetEx.Guids
 open XNetEx.Guids.Generators
@@ -1652,7 +1652,7 @@ module Guid =
         /// <summary>
         /// A method used to support the F# computation expression syntax.
         /// Returns a new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
-        /// of the current state and using the specified
+        /// of the current state and using the specified custom
         /// <see cref="T:System.Security.Cryptography.RandomNumberGenerator"/>.
         /// </summary>
         /// <param name="builder">

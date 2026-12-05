@@ -30,13 +30,13 @@ internal class RandomGuidGenerator : GuidGenerator, IGuidGenerator
         }
     }
 
+    public sealed override GuidVersion Version => GuidVersion.Version4;
+
     internal static RandomGuidGenerator CreateCustomState(
         RandomNumberGenerator? randomSource = null)
     {
         return new RandomGuidGenerator.CustomSource(randomSource);
     }
-
-    public sealed override GuidVersion Version => GuidVersion.Version4;
 
     public override Guid NewGuid()
     {
