@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using XNetEx.Guids.Components;
 
 namespace XNetEx.Guids;
@@ -14,6 +15,7 @@ static partial class GuidExtensions
     /// except that the version replaced with <paramref name="version"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="version"/> is not a valid GUID version number.</exception>
+    [OverloadResolutionPriority(1)]
     public static Guid ReplaceVersion(this Guid guid, byte version)
     {
         return guid.ReplaceVersion((GuidVersion)version);
