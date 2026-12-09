@@ -12,7 +12,7 @@ public partial class GuidGeneratorTest
     [TestMethod]
     public void OfVersion_AllVersionBytes_GetSameInstanceOfVersion()
     {
-        Assert.AreSame(GuidGenerator.Empty, GuidGenerator.OfVersion((byte)0));
+        Assert.AreSame(GuidGenerator.Empty, GuidGenerator.OfVersion(0));
         Assert.AreSame(GuidGenerator.Version1, GuidGenerator.OfVersion(1));
         Assert.AreSame(GuidGenerator.Version2, GuidGenerator.OfVersion(2));
         Assert.AreSame(GuidGenerator.Version3, GuidGenerator.OfVersion(3));

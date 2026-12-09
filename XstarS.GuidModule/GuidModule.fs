@@ -1044,11 +1044,11 @@ module Guid =
 
     /// <summary>
     /// Tries to convert the string representation of a GUID to the equivalent
-    /// <see cref="T:System.Guid"/> instance. Returns <c>ValueNone</c> if the parse operation was failed.
+    /// <see cref="T:System.Guid"/> instance. Returns <c>ValueNone</c> if the parse operation failed.
     /// </summary>
     /// <param name="input">The string to convert.</param>
     /// <returns>A <see cref="T:System.Guid"/> instance that contains the value that was parsed,
-    /// or <c>ValueNone</c> if the parse operation was failed.</returns>
+    /// or <c>ValueNone</c> if the parse operation failed.</returns>
     [<CompiledName("TryParse")>]
     let tryParse (input: string) : Guid voption =
         Guid.TryParse(input) |> TryResult.toValueOption
@@ -1056,13 +1056,13 @@ module Guid =
     /// <summary>
     /// Tries to convert the string representation of a GUID to the equivalent
     /// <see cref="T:System.Guid"/> instance, provided that the string is in the specified format.
-    /// Returns <c>ValueNone</c> if the parse operation was failed.
+    /// Returns <c>ValueNone</c> if the parse operation failed.
     /// </summary>
     /// <param name="format">One of the following specifiers that indicates the exact format
     /// to use when interpreting input: "N", "D", "B", "P", or "X".</param>
     /// <param name="input">The string to convert.</param>
     /// <returns>A <see cref="T:System.Guid"/> instance that contains the value that was parsed,
-    /// or <c>ValueNone</c> if the parse operation was failed.</returns>
+    /// or <c>ValueNone</c> if the parse operation failed.</returns>
     [<CompiledName("TryParseExact")>]
     let tryParseExact (format: string) (input: string) : Guid voption =
         Guid.TryParseExact(input, format) |> TryResult.toValueOption
@@ -1070,11 +1070,11 @@ module Guid =
     /// <summary>
     /// Tries to convert the string representation of a GUID to the equivalent
     /// <see cref="T:System.Guid"/> instance, provided that the string is in the URN format.
-    /// Returns <c>ValueNone</c> if the parse operation was failed.
+    /// Returns <c>ValueNone</c> if the parse operation failed.
     /// </summary>
     /// <param name="input">The string to convert.</param>
     /// <returns>A <see cref="T:System.Guid"/> instance that contains the value that was parsed,
-    /// or <c>ValueNone</c> if the parse operation was failed.</returns>
+    /// or <c>ValueNone</c> if the parse operation failed.</returns>
     [<CompiledName("TryParseUrn")>]
     let tryParseUrn (input: string) : Guid voption =
         Uuid.TryParseUrn(input) |> TryResult.toValueOption
@@ -1574,7 +1574,7 @@ module Guid =
         /// <returns>A new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
         /// of the current state and using <paramref name="timeProvider"/>.</returns>
         /// <exception cref="T:System.ArgumentNullException">
-        /// <paramref name="timeProvider"/>is <see langword="null"/>.</exception>
+        /// <paramref name="timeProvider"/> is <see langword="null"/>.</exception>
         [<CustomOperation("timeProvider")>]
         member _.UseTimeProvider(builder: Generator.CustomStateBuilder, timeProvider: TimeProvider)
             : Generator.CustomStateBuilder =
@@ -1611,7 +1611,7 @@ module Guid =
         /// <returns>A new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
         /// of the current state and using <paramref name="nodeIdSource"/>.</returns>
         /// <exception cref="T:System.ArgumentOutOfRangeException">
-        /// <paramref name="nodeIdSource"/>is not a valid enum value.</exception>
+        /// <paramref name="nodeIdSource"/> is not a valid enum value.</exception>
         [<CustomOperation("nodeIdSource")>]
         member _.UseNodeIdSource(builder: Generator.CustomStateBuilder, nodeIdSource: NodeIdSource)
             : Generator.CustomStateBuilder =
