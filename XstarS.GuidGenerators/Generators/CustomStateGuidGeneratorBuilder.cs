@@ -16,6 +16,15 @@ public readonly partial struct CustomStateGuidGeneratorBuilder
     public GuidVersion Version { get; }
 
     /// <summary>
+    /// Gets or initializes the ignored state check strategy used by this instance.
+    /// </summary>
+    /// <returns><see langword="true"/> to throw an exception
+    /// on <see cref="CustomStateGuidGeneratorBuilder.ToGuidGenerator()"/>
+    /// if this instance contains custom states ignored by this GUID version;
+    /// otherwise, <see langword="false"/>.</returns>
+    private bool ThrowOnIgnoredStates { get; init; }
+
+    /// <summary>
     /// Gets or initializes the initial clock sequence to use
     /// of the <see cref="IGuidGenerator"/> building by this instance.
     /// </summary>

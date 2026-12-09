@@ -56,6 +56,21 @@ partial struct CustomStateGuidGeneratorBuilder
     };
 
     /// <summary>
+    /// Returns a new <see cref="CustomStateGuidGeneratorBuilder"/> instance
+    /// of the current state and using the specified ignored state check strategy.
+    /// </summary>
+    /// <param name="throwOnIgnoredStates"><see langword="true"/> to throw an exception
+    /// on <see cref="CustomStateGuidGeneratorBuilder.ToGuidGenerator()"/>
+    /// if this instance contains custom states ignored by this GUID version;
+    /// otherwise, <see langword="false"/>.</param>
+    /// <returns>A new <see cref="CustomStateGuidGeneratorBuilder"/> instance
+    /// of the current state and using the specified ignored state check strategy.</returns>
+    public CustomStateGuidGeneratorBuilder CheckIgnoredStates(bool throwOnIgnoredStates)
+    {
+        return this with { ThrowOnIgnoredStates = throwOnIgnoredStates };
+    }
+
+    /// <summary>
     /// Creates a new <see cref="IGuidGenerator"/> instance
     /// based on custom state providers used in this instance.
     /// </summary>
@@ -73,6 +88,10 @@ partial struct CustomStateGuidGeneratorBuilder
         {
             throw new InvalidOperationException("This instance is not initialized correctly.");
         }
+        if (this.ThrowOnIgnoredStates)
+        {
+            this.ThrowIfContainsIgnoredStates();
+        }
 
         return this.Version switch
         {
@@ -87,5 +106,32 @@ partial struct CustomStateGuidGeneratorBuilder
 #endif
             _ => throw new InvalidOperationException("This instance is not initialized correctly."),
         };
+    }
+
+    private void ThrowIfContainsIgnoredStates()
+    {
+        var exceptionMessage = this switch
+        {
+            { Version: GuidVersion.Version1 } and not { RandomSource: null } =>
+                "This GUID version does not support using state(s): random.",
+            { Version: GuidVersion.Version4 } and not
+            {
+                TimestampProvider: null, ClockSequence: null,
+                NodeIdSourceType: NodeIdSource.None, NodeIdProvider: null,
+            } =>
+                "This GUID version does not support using state(s): timestamp, clock sequence, node ID.",
+#if !UUIDREV_DISABLE
+            { Version: GuidVersion.Version6 } and not { RandomSource: null } =>
+                "This GUID version does not support using state(s): random.",
+            { Version: GuidVersion.Version7 } and not
+            { ClockSequence: null, NodeIdSourceType: NodeIdSource.None, NodeIdProvider: null } =>
+                "This GUID version does not support using state(s): clock sequence, node ID.",
+#endif
+            _ => null,
+        };
+        if (exceptionMessage is not null)
+        {
+            throw new InvalidOperationException(exceptionMessage);
+        }
     }
 }

@@ -1668,6 +1668,23 @@ module Guid =
             : Generator.CustomStateBuilder =
             builder.UseRandom(random)
 
+        /// <summary>
+        /// A method used to support the F# computation expression syntax.
+        /// Returns a new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using the specified ignored state check strategy.
+        /// </summary>
+        /// <param name="builder">
+        /// The current <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/>.</param>
+        /// <param name="throwOnIgnoredStates"><see langword="true"/> to throw an exception on creating
+        /// the result <see cref="T:System.Guid"/> sequence if <paramref name="builder"/> contains
+        /// custom states ignored by this GUID version; otherwise, <see langword="false"/>.</param>
+        /// <returns>A new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using the specified ignored state check strategy.</returns>
+        [<CustomOperation("checkIgnored")>]
+        member _.CheckIgnoredStates(builder: Generator.CustomStateBuilder, throwOnIgnoredStates: bool)
+            : Generator.CustomStateBuilder =
+            builder.CheckIgnoredStates(throwOnIgnoredStates)
+
     /// <summary>
     /// Builds an unlimited custom state <see cref="T:System.Guid"/> sequence of the specified
     /// <see cref="T:XNetEx.Guids.GuidVersion"/> using the F# computation expression syntax.
