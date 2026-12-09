@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Security.Cryptography;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 #if !UUIDREV_DISABLE
 using XNetEx.Security.Cryptography;
@@ -147,5 +148,35 @@ partial class CustomStateGuidGeneratorBuilderTest
             Assert.ThrowsException<ArgumentOutOfRangeException>(
                 () => CustomStateGuidGeneratorBuilder.Create((GuidVersion)version));
         }
+    }
+
+    [TestMethod]
+    public void ToGuidGenerator_CheckIgnoredStates_CatchInvalidOperationException()
+    {
+        using var random = RandomNumberGenerator.Create();
+        var builderV1 = CustomStateGuidGeneratorBuilder.Version1.CheckIgnoredStates(true);
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV1.UseRandom(random).ToGuidGenerator());
+        var builderV4 = CustomStateGuidGeneratorBuilder.Version4.CheckIgnoredStates(true);
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV4.UseTimestampProvider(() => DateTime.UtcNow).ToGuidGenerator());
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV4.UseClockSequence(0).ToGuidGenerator());
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV4.UseNodeIdSource(NodeIdSource.PhysicalAddress).ToGuidGenerator());
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV4.UseNodeId(new byte[6]).ToGuidGenerator());
+#if !UUIDREV_DISABLE
+        var builderV6 = CustomStateGuidGeneratorBuilder.Version6.CheckIgnoredStates(true);
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV6.UseRandom(random).ToGuidGenerator());
+        var builderV7 = CustomStateGuidGeneratorBuilder.Version7.CheckIgnoredStates(true);
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV7.UseClockSequence(0).ToGuidGenerator());
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV7.UseNodeIdSource(NodeIdSource.PhysicalAddress).ToGuidGenerator());
+        Assert.ThrowsException<InvalidOperationException>(
+            () => builderV7.UseNodeId(new byte[6]).ToGuidGenerator());
+#endif
     }
 }
