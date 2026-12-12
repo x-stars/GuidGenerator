@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Security.Cryptography;
 using XNetEx.Runtime.CompilerServices;
 
 namespace XNetEx.Guids.Generators;
@@ -6,36 +7,22 @@ namespace XNetEx.Guids.Generators;
 /// <summary>
 /// Provides a mechanism for building <see cref="IGuidGenerator"/> using custom state providers.
 /// </summary>
-public readonly struct CustomStateGuidGeneratorBuilder
+public readonly partial struct CustomStateGuidGeneratorBuilder
 {
-    /// <summary>
-    /// Gets the <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 4122 UUID version 1.
-    /// </summary>
-    /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 4122 UUID version 1.</returns>
-    public static CustomStateGuidGeneratorBuilder Version1 =>
-        new(GuidVersion.Version1) { NodeIdSourceType = NodeIdSource.PhysicalAddress };
-
-#if !UUIDREV_DISABLE
-    /// <summary>
-    /// Gets the <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 9562 UUID version 6.
-    /// </summary>
-    /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 9562 UUID version 6.</returns>
-    public static CustomStateGuidGeneratorBuilder Version6 =>
-        new(GuidVersion.Version6) { NodeIdSourceType = NodeIdSource.None };
-
-    /// <summary>
-    /// Gets the <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 9562 UUID version 7.
-    /// </summary>
-    /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/> instance of RFC 9562 UUID version 7.</returns>
-    public static CustomStateGuidGeneratorBuilder Version7 =>
-        new(GuidVersion.Version7) { NodeIdSourceType = NodeIdSource.None };
-#endif
-
     /// <summary>
     /// Gets the version of the <see cref="IGuidGenerator"/> to build of this instance.
     /// </summary>
     /// <returns>The version of the <see cref="IGuidGenerator"/> to build of this instance.</returns>
     public GuidVersion Version { get; }
+
+    /// <summary>
+    /// Gets or initializes the ignored state check strategy used by this instance.
+    /// </summary>
+    /// <returns><see langword="true"/> to throw an exception
+    /// on <see cref="CustomStateGuidGeneratorBuilder.ToGuidGenerator()"/>
+    /// if this instance contains custom states ignored by this GUID version;
+    /// otherwise, <see langword="false"/>.</returns>
+    private bool ThrowOnIgnoredStates { get; init; }
 
     /// <summary>
     /// Gets or initializes the initial clock sequence to use
@@ -73,6 +60,15 @@ public readonly struct CustomStateGuidGeneratorBuilder
     private Func<byte[]>? NodeIdProvider { get; init; }
 
     /// <summary>
+    /// Gets or initializes the custom <see cref="RandomNumberGenerator"/> to use
+    /// of the <see cref="IGuidGenerator"/> building by this instance.
+    /// </summary>
+    /// <returns>The custom <see cref="RandomNumberGenerator"/> to use
+    /// of the <see cref="IGuidGenerator"/> building by this instance;
+    /// or <see langword="null"/> to use the default random source.</returns>
+    private RandomNumberGenerator? RandomSource { get; init; }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="CustomStateGuidGeneratorBuilder"/> structure
     /// of the specified <see cref="GuidVersion"/>.
     /// </summary>
@@ -81,26 +77,6 @@ public readonly struct CustomStateGuidGeneratorBuilder
     {
         this.Version = version;
     }
-
-    /// <summary>
-    /// Creates a new <see cref="CustomStateGuidGeneratorBuilder"/> instance
-    /// of the specified <see cref="GuidVersion"/>.
-    /// </summary>
-    /// <param name="version">The version of the <see cref="Guid"/> to generate.</param>
-    /// <returns>The <see cref="CustomStateGuidGeneratorBuilder"/>
-    /// instance of <paramref name="version"/>.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">
-    /// <paramref name="version"/> does not support using custom states.</exception>
-    public static CustomStateGuidGeneratorBuilder Create(GuidVersion version) => version switch
-    {
-        GuidVersion.Version1 => CustomStateGuidGeneratorBuilder.Version1,
-#if !UUIDREV_DISABLE
-        GuidVersion.Version6 => CustomStateGuidGeneratorBuilder.Version6,
-        GuidVersion.Version7 => CustomStateGuidGeneratorBuilder.Version7,
-#endif
-        _ => throw new ArgumentOutOfRangeException(
-            nameof(version), "This GUID version does not support using custom states."),
-    };
 
     /// <summary>
     /// Returns a new <see cref="CustomStateGuidGeneratorBuilder"/> instance
@@ -234,34 +210,20 @@ public readonly struct CustomStateGuidGeneratorBuilder
     }
 
     /// <summary>
-    /// Creates a new <see cref="IGuidGenerator"/> instance
-    /// based on custom state providers used in this instance.
+    /// Returns a new <see cref="CustomStateGuidGeneratorBuilder"/> instance
+    /// of the current state and using the specified custom <see cref="RandomNumberGenerator"/>.
     /// </summary>
-    /// <returns>A new <see cref="IGuidGenerator"/> instance
-    /// based on custom state providers used in this instance.</returns>
-    /// <exception cref="InvalidOperationException">
-    /// The provided builder parameters are not supported by this GUID version.</exception>
-    public IGuidGenerator ToGuidGenerator()
+    /// <param name="random">The custom <see cref="RandomNumberGenerator"/> to use.</param>
+    /// <returns>A new <see cref="CustomStateGuidGeneratorBuilder"/> instance
+    /// of the current state and using <paramref name="random"/>.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="random"/> is <see langword="null"/>.</exception>
+    public CustomStateGuidGeneratorBuilder UseRandom(RandomNumberGenerator random)
     {
-        if (this.NodeIdSourceType is < NodeIdSource.None or > NodeIdSource.NonVolatileRandom)
+        return this with
         {
-            throw new InvalidOperationException("This instance is not initialized correctly.");
-        }
-        if ((this.ClockSequence is short clockSeqValue) && ((ushort)clockSeqValue > 0x3FFF))
-        {
-            throw new InvalidOperationException("This instance is not initialized correctly.");
-        }
-
-        return this.Version switch
-        {
-            GuidVersion.Version1 => TimeBasedGuidGenerator.CreateCustomState(
-                this.NodeIdSourceType, this.ClockSequence, this.TimestampProvider, this.NodeIdProvider),
-#if !UUIDREV_DISABLE
-            GuidVersion.Version6 => TimeBasedGuidGenerator.Sequential.CreateCustomState(
-                this.NodeIdSourceType, this.ClockSequence, this.TimestampProvider, this.NodeIdProvider),
-            GuidVersion.Version7 => UnixTimeBasedGuidGenerator.CreateCustomState(this.TimestampProvider),
-#endif
-            _ => throw new InvalidOperationException("This instance is not initialized correctly."),
+            RandomSource = random ??
+                throw new ArgumentNullException(nameof(random)),
         };
     }
 

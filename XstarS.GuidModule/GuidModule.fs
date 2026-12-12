@@ -2,13 +2,11 @@
 
 open System
 open System.IO
+open System.Security.Cryptography
 open System.Threading.Tasks
 open FSharp.Core.CompilerServices
 open XNetEx.Guids
 open XNetEx.Guids.Generators
-#if !UUIDREV_DISABLE
-open System.Security.Cryptography
-#endif
 
 /// <summary>
 /// An abbreviation for the CLI type <see cref="T:System.Guid"/>.
@@ -1650,6 +1648,42 @@ module Guid =
         member _.UseNodeId(builder: Generator.CustomStateBuilder, nodeId: byte[])
             : Generator.CustomStateBuilder =
             builder.UseNodeId(nodeId)
+
+        /// <summary>
+        /// A method used to support the F# computation expression syntax.
+        /// Returns a new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using the specified custom
+        /// <see cref="T:System.Security.Cryptography.RandomNumberGenerator"/>.
+        /// </summary>
+        /// <param name="builder">
+        /// The current <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/>.</param>
+        /// <param name="random">
+        /// The custom <see cref="T:System.Security.Cryptography.RandomNumberGenerator"/> to use.</param>
+        /// <returns>A new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using <paramref name="random"/>.</returns>
+        /// <exception cref="T:System.ArgumentNullException">
+        /// <paramref name="random"/> is <see langword="null"/>.</exception>
+        [<CustomOperation("random")>]
+        member _.UseRandom(builder: Generator.CustomStateBuilder, random: RandomNumberGenerator)
+            : Generator.CustomStateBuilder =
+            builder.UseRandom(random)
+
+        /// <summary>
+        /// A method used to support the F# computation expression syntax.
+        /// Returns a new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using the specified ignored state check strategy.
+        /// </summary>
+        /// <param name="builder">
+        /// The current <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/>.</param>
+        /// <param name="throwOnIgnoredStates"><see langword="true"/> to throw an exception on creating
+        /// the result <see cref="T:System.Guid"/> sequence if <paramref name="builder"/> contains
+        /// custom states ignored by this GUID version; otherwise, <see langword="false"/>.</param>
+        /// <returns>A new <see cref="T:XNetEx.Guids.Generators.CustomStateGuidGeneratorBuilder"/> instance
+        /// of the current state and using the specified ignored state check strategy.</returns>
+        [<CustomOperation("checkIgnored")>]
+        member _.CheckIgnoredStates(builder: Generator.CustomStateBuilder, throwOnIgnoredStates: bool)
+            : Generator.CustomStateBuilder =
+            builder.CheckIgnoredStates(throwOnIgnoredStates)
 
     /// <summary>
     /// Builds an unlimited custom state <see cref="T:System.Guid"/> sequence of the specified

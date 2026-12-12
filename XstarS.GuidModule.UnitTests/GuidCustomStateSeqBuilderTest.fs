@@ -1,6 +1,7 @@
 ﻿namespace XNetEx.FSharp.Core
 
 open System
+open System.Security.Cryptography
 open Microsoft.VisualStudio.TestTools.UnitTesting
 open XNetEx.FSharp.UnitTesting.MSTest
 
@@ -69,7 +70,7 @@ type GuidCustomStateSeqBuilderTest() =
         |> ignore
 
     [<TestMethod>]
-    member _.CreateCustomStateSeqBuilder_Version1UseInvalidProviders_CatchArgumentExceptions() =
+    member _.CreateCustomStateSeqBuilder_Version1UseInvalidProviders_CatchExceptions() =
         let seqBuilder = Guid.customStateSeq Guid.Version.Version1
 #if NET8_0_OR_GREATER
         fun () -> seqBuilder { timeProvider null } |> ignore
@@ -81,6 +82,9 @@ type GuidCustomStateSeqBuilderTest() =
         |> Assert.exception'<ArgumentOutOfRangeException> |> ignore
         fun () -> seqBuilder { nodeId null } |> ignore
         |> Assert.exception'<ArgumentNullException> |> ignore
+        use rng = RandomNumberGenerator.Create()
+        fun () -> seqBuilder { checkIgnored true; random rng } |> ignore
+        |> Assert.exception'<InvalidOperationException> |> ignore
 
     [<TestMethod>]
     member _.CreateCustomStateSeqBuilderOfVersion_Version1Zero_GetVersion1Guid() =
