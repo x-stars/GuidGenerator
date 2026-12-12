@@ -2,12 +2,14 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using System.Threading;
 using XNetEx.Guids.Components;
+using XNetEx.Threading;
 
 namespace XNetEx.Guids.Generators;
 
-internal sealed class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
+internal class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
 {
     private readonly GuidComponents GuidComponents;
 
@@ -52,19 +54,22 @@ internal sealed class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
         }
     }
 
-    public override GuidVersion Version => GuidVersion.Version7;
+    public sealed override GuidVersion Version => GuidVersion.Version7;
 
     private long CurrentTimestamp => this.TimestampProvider.CurrentTimestamp;
 
     internal static UnixTimeBasedGuidGenerator CreateCustomState(
-        Func<DateTime>? timestampProvider = null)
+        Func<DateTime>? timestampProvider = null,
+        RandomNumberGenerator? randomSource = null)
     {
-        return new UnixTimeBasedGuidGenerator(timestampProvider);
+        return (randomSource is null) ?
+            new UnixTimeBasedGuidGenerator(timestampProvider) :
+            new UnixTimeBasedGuidGenerator.CustomRandom(timestampProvider, randomSource);
     }
 
-    public override Guid NewGuid()
+    public sealed override Guid NewGuid()
     {
-        var guid = Guid.NewGuid();
+        var guid = this.NewRandomGuid();
         var spinner = new SpinWait();
         while (true)
         {
@@ -83,6 +88,8 @@ internal sealed class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
             spinner.SpinOnce();
         }
     }
+
+    protected virtual Guid NewRandomGuid() => Guid.NewGuid();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private long DivideTimestamp(long timestamp, out short clock)
@@ -111,6 +118,76 @@ internal sealed class UnixTimeBasedGuidGenerator : GuidGenerator, IGuidGenerator
         ref var clkSeqHi_Var = ref guid.ClkSeqHi_Var();
         clkSeqHi_Var = (byte)(clkSeqHi_Var & 0xC0 | seqHi);
         guid.ClkSeqLow() = (byte)(sequence >> 0);
+    }
+
+    private sealed class CustomRandom : UnixTimeBasedGuidGenerator, IDisposable
+    {
+        private readonly RandomNumberGenerator RandomSource;
+
+        private volatile int DisposeState;
+
+        internal CustomRandom(
+            Func<DateTime>? timestampProvider = null,
+            RandomNumberGenerator? randomSource = null)
+            : base(timestampProvider)
+        {
+            this.RandomSource = randomSource ?? RandomNumberGenerator.Create();
+            this.DisposeState = LatchStates.Initial;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (Interlocked.CompareExchange(
+                ref this.DisposeState, LatchStates.Entered,
+                LatchStates.Initial) == LatchStates.Initial)
+            {
+                try
+                {
+                    if (disposing)
+                    {
+                        this.RandomSource.Dispose();
+                    }
+                    this.DisposeState = LatchStates.Exited;
+                }
+                catch (Exception)
+                {
+                    this.DisposeState = LatchStates.Failed;
+                    throw;
+                }
+            }
+            base.Dispose(disposing);
+        }
+
+#if !(NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER)
+        private static class LocalBuffers
+        {
+            [ThreadStatic] private static byte[]? GuidBytesValue;
+
+            internal static byte[] GuidBytes =>
+                LocalBuffers.GuidBytesValue ??= new byte[16];
+        }
+#endif
+
+        protected override Guid NewRandomGuid()
+        {
+            if (this.DisposeState != LatchStates.Initial)
+            {
+                throw new ObjectDisposedException(nameof(UnixTimeBasedGuidGenerator));
+            }
+
+#if NETCOREAPP2_1_OR_GREATER || NETSTANDARD2_1_OR_GREATER
+            var guidBytes = (stackalloc byte[16]);
+            this.RandomSource.GetBytes(guidBytes);
+            var guid = Uuid.FromBytes(guidBytes);
+#else
+            var guidBytes = LocalBuffers.GuidBytes;
+            this.RandomSource.GetBytes(guidBytes);
+            var guid = Uuid.FromByteArray(guidBytes);
+#endif
+            this.FillVersionFieldUnchecked(ref guid);
+            this.FillVariantFieldUnchecked(ref guid);
+            return guid;
+        }
     }
 }
 #endif

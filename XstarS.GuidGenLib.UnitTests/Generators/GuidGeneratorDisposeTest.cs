@@ -187,5 +187,31 @@ public class GuidGeneratorDisposeTest
         Assert.AreEqual(variant0, variant1);
         guidGen.Dispose();
     }
+
+    [TestMethod]
+    public void NewGuid_RandomGeneratorOfCustomRandom_ThrowExceptionAfterDisposed()
+    {
+        using var random = RandomNumberGenerator.Create();
+        var guidGen = GuidGenerator.CreateCustomStateBuilder(GuidVersion.Version4)
+            .UseRandom(random).ToGuidGenerator();
+        _ = guidGen.NewGuid();
+        guidGen.Dispose();
+        Assert.ThrowsException<ObjectDisposedException>(
+            () => guidGen.NewGuid());
+        guidGen.Dispose();
+    }
+
+    [TestMethod]
+    public void NewGuid_UnixTimeBasedGeneratorOfCustomRandom_ThrowExceptionAfterDisposed()
+    {
+        using var random = RandomNumberGenerator.Create();
+        var guidGen = GuidGenerator.CreateCustomStateBuilder(GuidVersion.Version7)
+            .UseRandom(random).ToGuidGenerator();
+        _ = guidGen.NewGuid();
+        guidGen.Dispose();
+        Assert.ThrowsException<ObjectDisposedException>(
+            () => guidGen.NewGuid());
+        guidGen.Dispose();
+    }
 }
 #endif
